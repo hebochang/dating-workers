@@ -10,8 +10,8 @@ import (
 	"time"
 )
 
-// Append must run in the same transaction as the domain change. The caller
-// commits that transaction only after both writes succeed.
+// Append 必须与域变更在同一事务中执行。调用方
+// 仅在两次写入都成功后提交该事务。
 func Append(ctx context.Context, tx *sql.Tx, event Envelope) error {
 	if tx == nil {
 		return errors.New("outbox append requires an active transaction")
@@ -37,8 +37,8 @@ type Claim struct {
 	Attempts int
 }
 
-// OutboxStore enforces lease ownership for every mutation. A successful
-// broker publish followed by a lost lease may be published again.
+// OutboxStore 对每次变更都强制校验租约所有权。代理发布成功后
+// 若租约丢失，该事件可能会被再次发布。
 type OutboxStore interface {
 	Claim(context.Context, int, time.Duration) ([]Claim, error)
 	Renew(context.Context, Claim, time.Duration) error

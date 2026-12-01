@@ -1,5 +1,5 @@
--- Apply to each independent domain write database with MySQL 8.0+.
--- Domain tables intentionally remain undefined until business implementation.
+-- 应用到每个独立的域写入数据库，需要 MySQL 8.0 及以上。
+-- 在业务实现之前，域表有意保持未定义。
 
 CREATE TABLE IF NOT EXISTS platform_outbox (
     id BIGINT NOT NULL AUTO_INCREMENT,

@@ -75,7 +75,7 @@ func TestKafkaRelayRoundTrip(t *testing.T) {
 	if err := db.QueryRowContext(ctx, "SELECT COUNT(*) FROM platform_outbox WHERE delivered_at IS NOT NULL").Scan(&delivered); err != nil || delivered != 1 {
 		t.Fatalf("publication was not acknowledged in SQL: count=%d err=%v", delivered, err)
 	}
-	// Simulate re-publication after a crash between broker ACK and outbox ACK.
+	// 模拟在代理确认和发件箱确认之间崩溃后的重新发布。
 	if err := publisher.Publish(ctx, event); err != nil {
 		t.Fatal(err)
 	}
@@ -108,8 +108,8 @@ func TestKafkaRelayRoundTrip(t *testing.T) {
 		t.Fatalf("re-delivery duplicated a database effect: total=%d err=%v", effects, err)
 	}
 
-	// An unimplemented consumer must return an error and leave its offset and
-	// SQL receipt uncommitted, even though the event is otherwise valid.
+	// 未实现的消费者必须返回错误，并保持偏移量和
+	// SQL 回执未提交，即使事件本身有效。
 	options.GroupID = topic + "-unimplemented"
 	options.ConsumerName = "unimplemented"
 	unimplemented, err := NewKafkaConsumer(db, UnimplementedHandler, options)

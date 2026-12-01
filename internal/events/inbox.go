@@ -11,17 +11,17 @@ import (
 	"github.com/go-sql-driver/mysql"
 )
 
-// Handler changes data in the provided transaction. External side effects
-// must be written to another outbox; they cannot share this SQL transaction.
+// Handler 在给定事务中修改数据。外部副作用
+// 必须写入另一个发件箱，不能共用这个 SQL 事务。
 type Handler func(context.Context, *sql.Tx, Envelope) error
 
 func UnimplementedHandler(context.Context, *sql.Tx, Envelope) error {
 	return ErrHandlerNotImplemented
 }
 
-// ProcessOnce returns true only after the handler and its receipt commit.
-// A previously committed event returns false, nil. Kafka offsets can advance
-// for either result with nil error, and must remain uncommitted on an error.
+// ProcessOnce 仅在处理器及其回执提交后返回 true。
+// 先前已提交的事件返回 false, nil。两种 nil 错误结果都可以推进 Kafka 偏移量，
+// 出错时偏移量必须保持未提交。
 func ProcessOnce(ctx context.Context, db *sql.DB, consumerName string, event Envelope, handler Handler) (bool, error) {
 	if db == nil || !validKey(consumerName) {
 		return false, errors.New("consumer database and valid name are required")

@@ -71,8 +71,8 @@ func (r *Relay) Run(ctx context.Context) error {
 	}
 }
 
-// RunOnce reports successfully acknowledged outbox rows. Publish errors leave
-// rows retryable or retained as terminal failures; they never mark delivery.
+// RunOnce 报告已成功确认的发件箱行。发布错误会让
+// 这些行保持可重试，或保留为终态失败；它们绝不会被标成已投递。
 func (r *Relay) RunOnce(ctx context.Context) (int, error) {
 	claims, err := r.store.Claim(ctx, r.options.BatchSize, r.options.LeaseDuration)
 	if err != nil {

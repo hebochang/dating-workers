@@ -45,9 +45,9 @@ func NewKafkaConsumer(db *sql.DB, handler Handler, options KafkaConsumerOptions)
 	return &KafkaConsumer{reader: reader, db: db, handler: handler, options: options}, nil
 }
 
-// Run fetches and commits synchronously. A failed handler blocks this consumer
-// and keeps its offset uncommitted. Multiple instances provide parallelism via
-// Kafka partitions; domain sequence checks are still required in each handler.
+// Run 同步拉取并提交。处理器失败会阻塞该消费者，
+// 并保持其偏移量未提交。多个实例通过 Kafka 分区提供并行；
+// 每个处理器仍必须检查域内序号。
 func (c *KafkaConsumer) Run(ctx context.Context) error {
 	for {
 		message, err := c.reader.FetchMessage(ctx)
@@ -62,8 +62,8 @@ func (c *KafkaConsumer) Run(ctx context.Context) error {
 			return err
 		}
 		if err := c.reader.CommitMessages(ctx, message); err != nil {
-			// Processing may already be committed. The database receipt makes a
-			// redelivery safe after a consumer restart.
+			// 处理可能已经提交。数据库回执让
+			// 消费者重启后的重复投递仍然安全。
 			return fmt.Errorf("commit Kafka offset: %w", err)
 		}
 	}

@@ -15,8 +15,8 @@ import (
 	"github.com/go-sql-driver/mysql"
 )
 
-// This test creates and drops its own isolated database on the explicitly
-// supplied development MySQL server. It never truncates an existing schema.
+// 本测试在显式指定的开发 MySQL 服务器上创建并删除自己的隔离数据库。
+// 它绝不会截断已有库表。
 func integrationDatabase(t *testing.T) *sql.DB {
 	t.Helper()
 	dsn := os.Getenv("EVENTS_MYSQL_TEST_DSN")

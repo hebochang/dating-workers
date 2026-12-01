@@ -1,4 +1,4 @@
-// Package events provides durable event plumbing without domain handlers.
+// Package events 提供持久事件管道，不包含域处理器。
 package events
 
 import (
@@ -20,8 +20,8 @@ var (
 	ErrEventIDConflict       = errors.New("event ID reused with different content")
 )
 
-// Envelope carries an immutable domain event. Sequence is assigned by the
-// owning domain transaction, not by the transport or the outbox relay.
+// Envelope 承载不可变的域事件。序号由
+// 所属域事务分配，而不是由传输层或发件箱中继分配。
 type Envelope struct {
 	Version       int             `json:"version"`
 	ID            string          `json:"id"`
