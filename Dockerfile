@@ -4,6 +4,7 @@ WORKDIR /workspace/app
 COPY . .
 COPY --from=shared go.mod go.sum /workspace/dating-shared/
 COPY --from=shared api /workspace/dating-shared/api
+COPY --from=shared chatstore /workspace/dating-shared/chatstore
 COPY --from=shared auth /workspace/dating-shared/auth
 COPY --from=shared config /workspace/dating-shared/config
 COPY --from=shared dependencies /workspace/dating-shared/dependencies

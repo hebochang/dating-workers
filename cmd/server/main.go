@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 
+	"github.com/99xiangqin/dating-shared/chatstore"
 	"github.com/99xiangqin/dating-shared/config"
 	"github.com/99xiangqin/dating-shared/dependencies"
 	"github.com/99xiangqin/dating-shared/service"
+	"github.com/99xiangqin/dating-workers/internal/chatprojector"
 	"github.com/99xiangqin/dating-workers/internal/events"
 	"github.com/zeromicro/go-zero/core/logx"
 	"github.com/zeromicro/go-zero/core/proc"
@@ -17,6 +19,19 @@ func main() {
 }
 
 func prepare(c config.Config, clients *dependencies.Clients) (service.Process, error) {
+	if c.Worker.Enabled && c.Worker.Kind == "chat-projector" {
+		ctx, cancel := context.WithCancel(context.Background())
+		store, err := chatstore.Open(ctx)
+		if err != nil {
+			cancel()
+			return service.Process{}, err
+		}
+		proc.AddWrapUpListener(cancel)
+		return service.Process{
+			Start: func() error { return chatprojector.Run(ctx, store, clients) },
+			Close: func() { cancel(); store.Close() },
+		}, nil
+	}
 	process := service.Process{Start: func() error { return runWorker(c, clients) }}
 	if c.Worker.Enabled {
 		process.Check = func(ctx context.Context) error {
